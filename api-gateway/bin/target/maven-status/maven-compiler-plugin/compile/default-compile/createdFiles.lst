@@ -1,4 +1,0 @@
-com\soapro\gateway\ApiGatewayApplication.class
-com\soapro\gateway\security\AuthenticationFilter$Config.class
-com\soapro\gateway\security\AuthenticationFilter.class
-com\soapro\gateway\security\JwtUtil.class

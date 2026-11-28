@@ -1,0 +1,2 @@
+# Local Docker deployment
+Copy .env.example to .env and change DB_PASSWORD and JWT_SECRET. Keep .env private. Stop local gateway and Eureka before starting. Run docker compose up -d --build, then docker compose ps and docker compose logs -f. Wait for Eureka registrations. Gateway: http://localhost:8080; Eureka: http://localhost:8761. Database is new and persists in a named volume. Do not use down -v unless you intend to delete it. Run docker compose down to stop. Tests are skipped during image packaging; run mvn clean test separately.
