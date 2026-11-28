@@ -8,3 +8,5 @@
 *.tfvars
 *.tfplan
 crash.logverification_results.json
+
+verification_results.json
