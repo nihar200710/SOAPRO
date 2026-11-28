@@ -1,0 +1,117 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: soapro
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+    - postgres_data:/var/lib/postgresql/data
+    - ./docker/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U postgres -d soapro
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  eureka-server:
+    build:
+      context: .
+      args:
+        SERVICE: eureka-server
+    image: soapro/eureka-server:local
+    ports:
+    - 127.0.0.1:8761:8761
+    environment:
+      EUREKA_INSTANCE_HOSTNAME: eureka-server
+    restart: on-failure
+  api-gateway:
+    build:
+      context: .
+      args:
+        SERVICE: api-gateway
+    image: soapro/api-gateway:local
+    environment:
+      EUREKA_SERVER_URL: http://eureka-server:8761/eureka/
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+    depends_on:
+      eureka-server:
+        condition: service_started
+    ports:
+    - 127.0.0.1:8080:8080
+    restart: on-failure
+  auth-service:
+    build:
+      context: .
+      args:
+        SERVICE: auth-service
+    image: soapro/auth-service:local
+    environment:
+      EUREKA_SERVER_URL: http://eureka-server:8761/eureka/
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/soapro?currentSchema=auth_schema
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    depends_on:
+      eureka-server:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+    restart: on-failure
+  course-service:
+    build:
+      context: .
+      args:
+        SERVICE: course-service
+    image: soapro/course-service:local
+    environment:
+      EUREKA_SERVER_URL: http://eureka-server:8761/eureka/
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/soapro?currentSchema=course_schema
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    depends_on:
+      eureka-server:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+    restart: on-failure
+  enrollment-service:
+    build:
+      context: .
+      args:
+        SERVICE: enrollment-service
+    image: soapro/enrollment-service:local
+    environment:
+      EUREKA_SERVER_URL: http://eureka-server:8761/eureka/
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/soapro?currentSchema=enrollment_schema
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    depends_on:
+      eureka-server:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+    restart: on-failure
+  payment-service:
+    build:
+      context: .
+      args:
+        SERVICE: payment-service
+    image: soapro/payment-service:local
+    environment:
+      EUREKA_SERVER_URL: http://eureka-server:8761/eureka/
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/soapro?currentSchema=payment_schema
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    depends_on:
+      eureka-server:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+    restart: on-failure
+volumes:
+  postgres_data: {}

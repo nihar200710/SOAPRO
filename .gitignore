@@ -1,0 +1,10 @@
+.env
+**/.env
+**/target/
+**/bin/
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+crash.logverification_results.json

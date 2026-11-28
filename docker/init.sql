@@ -1,0 +1,4 @@
+CREATE SCHEMA IF NOT EXISTS auth_schema;
+CREATE SCHEMA IF NOT EXISTS course_schema;
+CREATE SCHEMA IF NOT EXISTS enrollment_schema;
+CREATE SCHEMA IF NOT EXISTS payment_schema;
